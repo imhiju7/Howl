@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô Phỏng Kiến Trúc 3D · Nhà Mái Nhật (16.25×11m)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Thanh điều hướng đỉnh -->
+  <header id="topbar" class="glass">
+    <div class="brand-wrap">
+      <button id="toggleSidebarBtn" class="icon-btn" type="button" title="Thu gọn / Mở rộng danh mục">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="Về góc nhìn phối cảnh tổng thể">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5 12 4l9 6.5M5.5 9v10.5h13V9M9.5 19.5v-6h5v6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <span class="brand-name">ARCH 3D</span>
+            <span class="brand-badge">16.25 × 11.0M</span>
+          </div>
+          <span class="brand-sub">Mô phỏng Kiến trúc &amp; Nội thất 3D</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chuyển chế độ xem -->
+    <nav class="nav-tabs" aria-label="Chế độ xem">
+      <button class="nav-tab active" type="button" data-view="3d">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 16 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        <span>Không gian 3D</span>
+      </button>
+      <button class="nav-tab" type="button" data-view="rooms">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Danh mục phòng</span>
+        <em id="navCountRooms">13</em>
+      </button>
+      <button class="nav-tab" type="button" data-view="blueprints">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span>Bản vẽ thiết kế</span>
+      </button>
+      <button class="nav-tab" type="button" data-view="specs">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>
+        <span>Thông số KT</span>
+      </button>
+    </nav>
+
+    <!-- Tìm kiếm & Điều khiển môi trường -->
+    <div class="top-actions">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="globalSearch" type="search" placeholder="Tìm phòng, nội thất…" autocomplete="off">
+        <kbd>Ctrl K</kbd>
+        <div id="searchDropdown" class="search-dropdown hidden"></div>
+      </div>
+
+      <div class="time-pill" role="group" aria-label="Thời gian ánh sáng">
+        <button class="time-btn active" type="button" data-time="day" title="Ánh sáng ban ngày tự nhiên">☀️ Ngày</button>
+        <button class="time-btn" type="button" data-time="sunset" title="Ánh sáng nắng chiều hoàng hôn">🌅 Chiều</button>
+        <button class="time-btn" type="button" data-time="night" title="Đèn kiến trúc & nội thất ban đêm">🌙 Đêm</button>
+      </div>
+
+      <button id="toggleDoorsBtn" class="action-pill" type="button" title="Đóng / Mở toàn bộ hệ cửa">
+        <span>🚪 Cửa: Đóng</span>
+      </button>
+
+      <button id="themeBtn" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối">
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="iconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Thanh điều hướng trái -->
+  <aside id="panel" class="glass">
+    <section class="kpi-grid" id="stats"></section>
+
+    <section class="cutaway-box">
+      <div class="section-head">
+        <h2>Chế độ bóc tách 3D</h2>
+        <span class="section-meta" id="cutawayMeta">Đầy đủ mái</span>
+      </div>
+      <div class="cutaway-grid" role="group" aria-label="Bóc tách mô hình">
+        <button class="cut-btn active" type="button" data-cut="full" title="Hiển thị đầy đủ hệ mái và ngoại thất">
+          <span class="cut-ico">🏠</span>
+          <span>Đầy đủ mái</span>
+        </button>
+        <button class="cut-btn" type="button" data-cut="interior" title="Bóc tách hệ mái & trần để xem toàn bộ nội thất">
+          <span class="cut-ico">📦</span>
+          <span>Bóc mái</span>
+        </button>
+        <button class="cut-btn" type="button" data-cut="halfwall" title="Hạ tường xuống 1.18m để quan sát thông suốt các phòng">
+          <span class="cut-ico">📐</span>
+          <span>Tường thấp</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="panel-scroll">
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>Không gian chức năng</h2>
+          <button id="resetCamBtn" class="text-btn" type="button">Toàn cảnh</button>
+        </div>
+        <div id="roomList" class="dept-list"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>Đối chiếu Bản vẽ</h2>
+          <button id="openBlueprintsBtn" class="text-btn" type="button">Phóng to</button>
+        </div>
+        <div class="ref-thumb-grid">
+          <button class="ref-thumb-btn" type="button" data-pip="facade">
+            <img src="assets/facade-render.jpg" alt="Phối cảnh mặt tiền">
+            <span>Phối cảnh Mặt tiền</span>
+          </button>
+          <button class="ref-thumb-btn" type="button" data-pip="floorplan">
+            <img src="assets/floorplan-color.jpg" alt="Mặt bằng nội thất">
+            <span>Mặt bằng Nội thất</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="panel-footer">
+      <div class="legend-inline">
+        <span><i class="dot dot-living"></i> Sinh hoạt</span>
+        <span><i class="dot dot-bed"></i> 5 Phòng ngủ</span>
+        <span><i class="dot dot-altar"></i> Phòng thờ</span>
+        <span><i class="dot dot-wet"></i> Phụ trợ</span>
+      </div>
+    </footer>
+  </aside>
+
+  <!-- Thanh điều khiển góc nhìn dưới đáy -->
+  <div id="bottomHud" class="glass">
+    <div class="zone-indicator">
+      <span class="zone-label">GÓC NHÌN</span>
+      <strong id="activeZoneName">Phối cảnh Tổng thể</strong>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="cam-presets" role="group" aria-label="Góc máy">
+      <button class="preset-btn" type="button" data-cam="facade" title="Góc nhìn chính diện mặt tiền">Mặt tiền</button>
+      <button class="preset-btn active" type="button" data-cam="overview" title="Góc nhìn phối cảnh tổng thể 3/4">Tổng thể</button>
+      <button class="preset-btn" type="button" data-cam="dollhouse" title="Bóc mái nhìn toàn cảnh nội thất từ trên cao">Nội thất 3D</button>
+      <button class="preset-btn" type="button" data-cam="top" title="Mặt bằng kiến trúc 2D từ trên cao">Mặt bằng 2D</button>
+      <button class="preset-btn" type="button" id="tourBtn" title="Bay tham quan tự động qua các phòng">▶ Tham quan</button>
+    </div>
+    <div class="hud-divider hide-sm"></div>
+    <div class="cam-presets hide-sm">
+      <button class="preset-btn" type="button" id="toggleLabelsBtn" title="Ẩn / Hiện nhãn tên phòng & diện tích 3D">Nhãn: Tắt</button>
+      <button class="preset-btn" type="button" id="toggleDimsBtn" title="Ẩn / Hiện đường kích thước trục (mm)">Kích thước: Tắt</button>
+    </div>
+  </div>
+
+  <!-- Cửa sổ đối chiếu ảnh gốc (Picture-in-Picture) -->
+  <div id="pipCard" class="pip-card glass hidden">
+    <div class="pip-head">
+      <strong id="pipTitle">Đối chiếu Phối cảnh Mặt tiền</strong>
+      <div class="pip-actions">
+        <button id="pipSwitchBtn" class="text-btn" type="button">Đổi ảnh</button>
+        <button id="pipCloseBtn" class="icon-btn-sm" type="button" title="Đóng">✕</button>
+      </div>
+    </div>
+    <img id="pipImg" src="assets/facade-render.jpg" alt="Ảnh thiết kế đối chiếu">
+  </div>
+
+  <!-- Thẻ chi tiết phòng kiến trúc (Bên phải) -->
+  <aside id="card" class="glass hidden" aria-live="polite"></aside>
+
+  <!-- Modal Bản vẽ, Danh mục Không gian & Thông số Kỹ thuật -->
+  <section id="overlayView" class="overlay-view hidden">
+    <div class="overlay-container glass">
+      <header class="overlay-header">
+        <div>
+          <span class="overlay-eyebrow" id="overlayEyebrow">MÔ PHỎNG KIẾN TRÚC 3D · 16.250 × 11.000 MM</span>
+          <h2 id="overlayTitle">Danh mục Không gian Kiến trúc</h2>
+        </div>
+        <div class="overlay-controls">
+          <div id="overlayFilterWrap" class="overlay-filters"></div>
+          <button id="closeOverlayBtn" class="icon-btn" type="button" title="Đóng (Esc)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="overlayBody" class="overlay-body"></div>
+    </div>
+  </section>
+
+  <div id="tip"></div>
+  <div id="toasts"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
