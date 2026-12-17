@@ -15,9 +15,9 @@ const CZ_MM = 5500;
 const toX = (mm) => (mm - CX_MM) / 1000;
 const toZ = (mm) => (mm - CZ_MM) / 1000;
 
-const WALL_H = 3.85;
-const WIN_SILL = 0.85;
-const WIN_TOP = 2.35;
+const WALL_H = 3.32;
+const WIN_SILL = 0.78;
+const WIN_TOP = 2.22;
 
 // ===================== DỮ LIỆU THÔNG SỐ & 13 KHÔNG GIAN =====================
 const PROJECT_SPECS = {
@@ -245,8 +245,8 @@ renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2('#c6ddf2', 0.0085);
 
-const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.15, 380);
-camera.position.set(24.8, 12.8, 17.2);
+const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.15, 380);
+camera.position.set(27.5, 13.2, 18.5);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -373,49 +373,49 @@ function seededRand(seed = 12345) {
   };
 }
 
-// 1. Ngói sóng Mái Nhật tráng men xanh than + Bump Map nổi sóng 3D sâu
+// 1. Ngói sóng Mái Nhật tráng men than chì / đen đá (Anthracite Charcoal Glazed Tiles khớp ảnh phối cảnh!)
 const roofColorTex = makeTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#15202e';
+  g.fillStyle = '#12171f';
   g.fillRect(0, 0, w, h);
-  const cols = 8, rows = 6;
+  const cols = 10, rows = 8;
   const cw = w / cols, rh = h / rows;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = c * cw, y = r * rh;
       const grad = g.createLinearGradient(x, y, x + cw, y);
-      grad.addColorStop(0.00, '#0a111a');
-      grad.addColorStop(0.22, '#1c2a3c');
-      grad.addColorStop(0.46, '#2f4560');
-      grad.addColorStop(0.58, '#385170');
-      grad.addColorStop(0.82, '#172332');
-      grad.addColorStop(1.00, '#090f17');
+      grad.addColorStop(0.00, '#090d12');
+      grad.addColorStop(0.22, '#18202a');
+      grad.addColorStop(0.46, '#2a3646');
+      grad.addColorStop(0.56, '#435366');
+      grad.addColorStop(0.78, '#171e28');
+      grad.addColorStop(1.00, '#080b10');
       g.fillStyle = grad;
       g.fillRect(x, y, cw, rh);
     }
-    // Bóng đổ gờ chồng mí ngói ngang
-    const vGrad = g.createLinearGradient(0, r * rh, 0, r * rh + 14);
-    vGrad.addColorStop(0, 'rgba(3, 6, 10, 0.85)');
-    vGrad.addColorStop(0.45, 'rgba(160, 195, 235, 0.18)');
+    // Bóng đổ gờ chồng mí ngói ngang rõ nét từng hàng ngói
+    const vGrad = g.createLinearGradient(0, r * rh, 0, r * rh + 13);
+    vGrad.addColorStop(0, 'rgba(2, 4, 7, 0.92)');
+    vGrad.addColorStop(0.42, 'rgba(175, 198, 222, 0.24)');
     vGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     g.fillStyle = vGrad;
-    g.fillRect(0, r * rh, w, 14);
+    g.fillRect(0, r * rh, w, 13);
   }
 }, 1, 1);
 
 const roofBumpTex = makeTex(512, 512, (g, w, h) => {
-  const cols = 8, rows = 6;
+  const cols = 10, rows = 8;
   const cw = w / cols, rh = h / rows;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = c * cw, y = r * rh;
       const grad = g.createLinearGradient(x, y, x + cw, y);
-      grad.addColorStop(0.0, '#181818');
-      grad.addColorStop(0.5, '#f2f2f2');
-      grad.addColorStop(1.0, '#181818');
+      grad.addColorStop(0.0, '#141414');
+      grad.addColorStop(0.5, '#f5f5f5');
+      grad.addColorStop(1.0, '#141414');
       g.fillStyle = grad;
       g.fillRect(x, y, cw, rh);
     }
-    g.fillStyle = '#050505';
+    g.fillStyle = '#040404';
     g.fillRect(0, r * rh, w, 5);
   }
 }, 1, 1, true);
@@ -740,8 +740,8 @@ const MAT = {
   slateBase: new THREE.MeshStandardMaterial({
     map: slateBaseSet.map, bumpMap: slateBaseSet.bump, bumpScale: 0.035, roughness: 0.84,
   }),
-  darkMarble: new THREE.MeshStandardMaterial({ color: '#1b1f25', roughness: 0.16, metalness: 0.22, ...clipCfg }),
-  aluFrame: new THREE.MeshStandardMaterial({ color: '#28221e', roughness: 0.32, metalness: 0.58, ...clipCfg }),
+  darkMarble: new THREE.MeshStandardMaterial({ color: '#1e1b1a', roughness: 0.18, metalness: 0.20, ...clipCfg }),
+  aluFrame: new THREE.MeshStandardMaterial({ color: '#362720', roughness: 0.36, metalness: 0.38, ...clipCfg }),
   woodDoor: new THREE.MeshStandardMaterial({ map: walnutGrainTex, roughness: 0.42, metalness: 0.05, ...clipCfg }),
   glass: new THREE.MeshPhysicalMaterial({
     color: '#d8ecfc',
@@ -946,30 +946,30 @@ function buildSiteAndFloors() {
   addBox(envGroup, 26, 0.06, 26, toX(16850) + 11.5, -0.46, 0, MAT.courtyard, false, true);
   addBox(envGroup, 30, 0.04, 15.8, 1.5, -0.465, 0, MAT.courtyard, false, true);
 
-  // Khối đế móng ốp đá chẻ xám đen (cao 0.45m) + Gờ phào đá trắng
+  // Khối đế móng ốp đá chẻ xám đen (cao 0.43m) + Gờ phào đá trắng
   addCadBox(floorGroup, 0, 16250, 0, 11000, -0.45, -0.02, MAT.slateBase);
   addCadBox(floorGroup, -35, 16285, -35, 11035, -0.05, -0.01, MAT.graniteWhite);
 
-  // Bậc tam cấp sảnh chính (3 bậc đá Granite trắng + cổ bậc đá đen bóng)
-  const stepZ0 = 3560, stepZ1 = 7440;
-  addCadBox(floorGroup, 16050, 17050, stepZ0, stepZ1, -0.45, -0.31, MAT.graniteDark);
-  addCadBox(floorGroup, 16050, 17075, stepZ0 - 20, stepZ1 + 20, -0.31, -0.275, MAT.graniteWhite);
-
-  addCadBox(floorGroup, 16050, 16720, stepZ0, stepZ1, -0.275, -0.155, MAT.graniteDark);
-  addCadBox(floorGroup, 16050, 16745, stepZ0 - 20, stepZ1 + 20, -0.155, -0.12, MAT.graniteWhite);
-
-  addCadBox(floorGroup, 16050, 16380, stepZ0, stepZ1, -0.12, -0.04, MAT.graniteDark);
-  addCadBox(floorGroup, 16050, 16405, stepZ0 - 20, stepZ1 + 20, -0.04, -0.012, MAT.graniteWhite);
-
-  // 2 Bồn hoa đá chẻ mặt tiền (600mm)
+  // 2 Bồn hoa đá chẻ mặt tiền (cao ngang cốt sảnh Hè, thẳng mép trong 2 trụ sảnh: mmZ = -50..4030 & 6970..11050!)
   const buildPlanter = (z0, z1) => {
-    addCadBox(floorGroup, 16250, 16880, z0, z1, -0.45, 0.24, MAT.slateBase);
-    addCadBox(floorGroup, 16225, 16915, z0 - 25, z1 + 25, 0.24, 0.30, MAT.graniteWhite);
-    addCadBox(floorGroup, 16290, 16830, z0 + 40, z1 - 40, 0.16, 0.235,
+    addCadBox(floorGroup, 16250, 16880, z0, z1, -0.45, -0.04, MAT.slateBase);
+    addCadBox(floorGroup, 16230, 16910, z0 - 20, z1 + 20, -0.04, 0.015, MAT.graniteWhite);
+    addCadBox(floorGroup, 16290, 16840, z0 + 40, z1 - 40, -0.06, 0.005,
       new THREE.MeshStandardMaterial({ color: '#2f2216', roughness: 0.96 }), false);
   };
-  buildPlanter(0, 3560);
-  buildPlanter(7440, 11000);
+  buildPlanter(-40, 4030);
+  buildPlanter(6970, 11040);
+
+  // Bậc tam cấp sảnh chính (3 bậc nằm gọn giữa 2 bồn hoa mmZ = 4030..6970, bậc đầu phẳng mép trước bồn hoa 16880!)
+  const stepZ0 = 4035, stepZ1 = 6965;
+  addCadBox(floorGroup, 16050, 16880, stepZ0, stepZ1, -0.45, -0.31, MAT.graniteDark);
+  addCadBox(floorGroup, 16050, 16905, stepZ0, stepZ1, -0.31, -0.275, MAT.graniteWhite);
+
+  addCadBox(floorGroup, 16050, 16600, stepZ0, stepZ1, -0.275, -0.16, MAT.graniteDark);
+  addCadBox(floorGroup, 16050, 16625, stepZ0, stepZ1, -0.16, -0.125, MAT.graniteWhite);
+
+  addCadBox(floorGroup, 16050, 16320, stepZ0, stepZ1, -0.125, -0.04, MAT.graniteDark);
+  addCadBox(floorGroup, 16050, 16345, stepZ0, stepZ1, -0.04, -0.01, MAT.graniteWhite);
 
   // Mặt sàn hoàn thiện theo bản vẽ
   addCadBox(floorGroup, 1550, 14550, 3500, 7500, -0.02, 0.002, MAT.floorCream, false);
@@ -1076,18 +1076,18 @@ function buildWallsAndFacade() {
   addCadBox(wallGroup, 6750, 6900, 7650, 10800, 0, WALL_H, MAT.wallInt);
   addCadBox(wallGroup, 10800, 10950, 7650, 10800, 0, WALL_H, MAT.wallInt);
 
-  // Tường mặt tiền lớp trong (giáp Hè): Cửa chính 4 cánh & 2 cửa đi 2 cánh vòm P.Ngủ 1 + Phòng Thờ mở ra hiên Hè
+  // Tường mặt tiền lớp trong (giáp Hè): Cửa chính 4 cánh & 2 cửa vòm P.Ngủ 1 + Phòng Thờ chuẩn tỷ lệ phối cảnh
   addWallWithOpenings('Z', 14550, 14750, 200, 10800, 0, WALL_H, [
-    { from: 980, to: 2580, y0: 0.0, y1: 2.95 },
-    { from: 4100, to: 6900, y0: 0.0, y1: 3.22 },
-    { from: 8420, to: 10020, y0: 0.0, y1: 2.95 },
-  ], MAT.wallWhite);
-
-  addWallWithOpenings('X', 3350, 3550, 14750, 16050, 0, WALL_H, [
-    { from: 15050, to: 15850, y0: 0, y1: 2.65 },
+    { from: 1035, to: 2645, y0: 0.0, y1: 2.52 },
+    { from: 4160, to: 6840, y0: 0.0, y1: 2.64 },
+    { from: 8160, to: 9770, y0: 0.0, y1: 2.52 },
   ], MAT.wallGrey);
-  addWallWithOpenings('X', 7450, 7650, 14750, 16050, 0, WALL_H, [
-    { from: 15050, to: 15850, y0: 0, y1: 2.65 },
+
+  addWallWithOpenings('X', 3550, 3750, 14750, 16050, 0, WALL_H, [
+    { from: 15050, to: 15850, y0: 0, y1: 2.50 },
+  ], MAT.wallGrey);
+  addWallWithOpenings('X', 7250, 7450, 14750, 16050, 0, WALL_H, [
+    { from: 15050, to: 15850, y0: 0, y1: 2.50 },
   ], MAT.wallGrey);
 
   buildSignatureFrontFacade();
@@ -1105,26 +1105,26 @@ function buildSignatureFrontFacade() {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     wallGroup.add(mesh);
-    if (mat.clippingPlanes) registerWallStencil(mesh);
+    if (mat && mat.clippingPlanes) registerWallStencil(mesh);
     return mesh;
   };
 
-  // 1. Vách mặt tiền cánh trái (u: -5.48 -> -1.95) với ô vòm bo tròn
+  // 1. Vách mặt tiền cánh trái (u: -5.48 -> -2.185):
+  //    Ô khoét chữ C bo tròn 2 góc bên trái (u0 = -4.78, r = 0.48) và CHẠY THẲNG NGANG VÀO SÁT TRỤ GẠCH XÁM TRÁI (u1 = -2.185)!
   {
+    const uWallL = -5.48, uWallR = -2.185;
     const s = new THREE.Shape();
-    s.moveTo(-5.48, -0.02);
-    s.lineTo(-1.95, -0.02);
-    s.lineTo(-1.95, WALL_H);
-    s.lineTo(-5.48, WALL_H);
+    s.moveTo(uWallL, -0.02);
+    s.lineTo(uWallR, -0.02);
+    s.lineTo(uWallR, WALL_H);
+    s.lineTo(uWallL, WALL_H);
     s.closePath();
 
+    const u0 = -4.78, u1 = -2.185, v0 = 0.45, v1 = 2.54, r = 0.48;
     const hole = new THREE.Path();
-    const u0 = -4.92, u1 = -2.72, v0 = 0.44, v1 = 2.92, r = 0.62;
     hole.moveTo(u0 + r, v0);
-    hole.lineTo(u1 - r, v0);
-    hole.absarc(u1 - r, v0 + r, r, -Math.PI / 2, 0, false);
-    hole.lineTo(u1, v1 - r);
-    hole.absarc(u1 - r, v1 - r, r, 0, Math.PI / 2, false);
+    hole.lineTo(u1 - 0.002, v0);
+    hole.lineTo(u1 - 0.002, v1);
     hole.lineTo(u0 + r, v1);
     hole.absarc(u0 + r, v1 - r, r, Math.PI / 2, Math.PI, false);
     hole.lineTo(u0, v0 + r);
@@ -1133,57 +1133,57 @@ function buildSignatureFrontFacade() {
 
     addFacadeExtrude(s, 0.20, xFront, MAT.wallGrey);
 
+    // Viền chỉ trắng mảnh tinh tế bo góc trái và chạy thẳng ngang đâm vào trụ gạch xám trái đúng y ảnh phối cảnh!
+    const pad = 0.065, ro = r + pad;
     const rim = new THREE.Shape();
-    const pad = 0.075, ro = r + pad;
     rim.moveTo(u0 - pad + ro, v0 - pad);
-    rim.lineTo(u1 + pad - ro, v0 - pad);
-    rim.absarc(u1 + pad - ro, v0 - pad + ro, ro, -Math.PI / 2, 0, false);
-    rim.lineTo(u1 + pad, v1 + pad - ro);
-    rim.absarc(u1 + pad - ro, v1 + pad - ro, ro, 0, Math.PI / 2, false);
+    rim.lineTo(u1, v0 - pad);
+    rim.lineTo(u1, v1 + pad);
     rim.lineTo(u0 - pad + ro, v1 + pad);
     rim.absarc(u0 - pad + ro, v1 + pad - ro, ro, Math.PI / 2, Math.PI, false);
     rim.lineTo(u0 - pad, v0 - pad + ro);
     rim.absarc(u0 - pad + ro, v0 - pad + ro, ro, Math.PI, Math.PI * 1.5, false);
     rim.holes.push(hole);
-    addFacadeExtrude(rim, 0.24, xFront - 0.01, MAT.portalWhite);
-
-    addCadBox(wallGroup, 16040, 16280, 7450, 8300, 0.365, 0.44, MAT.portalWhite);
-    addCadBox(wallGroup, 16040, 16280, 7450, 8300, 2.92, 2.995, MAT.portalWhite);
+    addFacadeExtrude(rim, 0.235, xFront - 0.01, MAT.portalWhite);
   }
 
-  // 2. Vách mặt tiền cánh phải (u: +1.95 -> +5.48) khoét Ô Cửa Tròn lớn Ø2.32m
+  // 2. Vách mặt tiền cánh phải (u: +2.185 -> +5.48) khoét Ô Cửa Tròn chuẩn tỷ lệ (cu = +3.66, cv = 1.65, Ø = 2.06m)
   {
     const s = new THREE.Shape();
-    s.moveTo(1.95, -0.02);
+    s.moveTo(2.185, -0.02);
     s.lineTo(5.48, -0.02);
     s.lineTo(5.48, WALL_H);
-    s.lineTo(1.95, WALL_H);
+    s.lineTo(2.185, WALL_H);
     s.closePath();
 
-    const cu = 3.72, cv = 1.84, cr = 1.16;
+    const cu = 3.66, cv = 1.65, cr = 1.03;
     const circleHole = new THREE.Path();
     circleHole.absarc(cu, cv, cr, 0, Math.PI * 2, false);
     s.holes.push(circleHole);
     addFacadeExtrude(s, 0.20, xFront, MAT.wallGrey);
 
+    // Viền trắng mảnh sắc nét quanh ô cửa tròn (dày 6.5cm)
     const ring = new THREE.Shape();
-    ring.absarc(cu, cv, cr + 0.08, 0, Math.PI * 2, false);
+    ring.absarc(cu, cv, cr + 0.065, 0, Math.PI * 2, false);
     const ringInner = new THREE.Path();
     ringInner.absarc(cu, cv, cr, 0, Math.PI * 2, false);
     ring.holes.push(ringInner);
-    addFacadeExtrude(ring, 0.245, xFront - 0.015, MAT.portalWhite);
+    addFacadeExtrude(ring, 0.235, xFront - 0.01, MAT.portalWhite);
 
-    addCadBox(wallGroup, 16040, 16300, -30, 220, -0.02, WALL_H, MAT.portalWhite);
-    addCadBox(wallGroup, 16040, 16300, -30, 2150, WALL_H - 0.22, WALL_H, MAT.portalWhite);
+    // Gờ trụ góc phải nhô nhẹ + đường ron ngang trên tường phải + phào đỉnh trắng khớp ảnh phối cảnh
+    const pilasterMat = new THREE.MeshStandardMaterial({ color: '#e5e9ef', roughness: 0.65, ...clipCfg });
+    addCadBox(wallGroup, 16040, 16295, -20, 330, -0.02, WALL_H, pilasterMat);
+    addCadBox(wallGroup, 16045, 16262, 330, 3315, 2.87, 2.90, MAT.portalWhite);
+    addCadBox(wallGroup, 16040, 16305, -30, 3315, WALL_H - 0.09, WALL_H, MAT.portalWhite);
   }
 
-  // 3. Khung cổng vòm trắng bất đối xứng ôm Cánh Trái + Sảnh Chính
+  // 3. Khung cổng vòm trắng bất đối xứng ôm Cánh Trái + Sảnh Chính (u: -5.52 -> +2.19, cao 3.32m, đáy dầm 2.88m)
   {
-    const outerL = -5.53, outerR = 2.24;
-    const innerL = -5.24, innerR = 1.94;
-    const topY = WALL_H + 0.03;
-    const innerTopY = 3.46;
-    const cornerR = 0.42;
+    const outerL = -5.52, outerR = 2.19;
+    const innerL = -5.18, innerR = 1.88;
+    const topY = WALL_H + 0.02;
+    const innerTopY = 2.88;
+    const cornerR = 0.36;
 
     const frame = new THREE.Shape();
     frame.moveTo(outerL, -0.02);
@@ -1198,61 +1198,70 @@ function buildSignatureFrontFacade() {
     frame.lineTo(outerL, topY);
     frame.closePath();
 
-    addFacadeExtrude(frame, 0.30, xFront + 0.02, MAT.portalWhite);
+    addFacadeExtrude(frame, 0.29, xFront + 0.03, MAT.portalWhite);
+    // Gờ phào mảnh trên đỉnh khung cổng trắng
+    addCadBox(wallGroup, 16050, 16395, 3300, 11030, WALL_H - 0.05, WALL_H + 0.025, MAT.portalWhite);
   }
 
-  // 4. Hai trụ sảnh chính ốp gạch thẻ xám + Nẹp đá đen bóng + Đèn hắt sáng 2 chiều có vệt nón sáng thật!
-  const buildMainPillar = (zCenterMm) => {
-    const halfW = 240;
-    addCadBox(wallGroup, 15980, 16305, zCenterMm - halfW, zCenterMm + halfW, -0.02, 3.45, MAT.greyBrick);
-    addCadBox(wallGroup, 15970, 16322, zCenterMm - 36, zCenterMm + 36, -0.02, 3.45, MAT.darkMarble);
+  // 4. Hai trụ sảnh gạch thẻ xám bất đối xứng theo đúng lớp cắt khung cổng trắng:
+  //    - Trụ trái rộng đầy đủ 715mm (u = -2.185..-1.47 => mmZ = 6970..7685), nẹp đá đen & đèn hắt ở chính giữa u = -1.825 (mmZ = 7325)
+  //    - Trụ phải phần lộ gạch xám rộng 410mm (u = +1.47..+1.88 => mmZ = 3620..4030) sát chân khung trắng, nẹp đá đen & đèn hắt đối xứng tại u = +1.825 (mmZ = 3675)!
+  const addBrickPillar = (z0Mm, z1Mm, sconceZMm) => {
+    addCadBox(wallGroup, 15980, 16295, z0Mm, z1Mm, -0.02, 2.88, MAT.greyBrick);
+    addCadBox(wallGroup, 15975, 16312, sconceZMm - 34, sconceZMm + 34, -0.02, 2.88, MAT.darkMarble);
 
-    const lx = toX(16335);
-    const lz = toZ(zCenterMm);
-    addBox(wallGroup, 0.08, 0.22, 0.09, lx, 1.92, lz, MAT.blackMetal);
+    const lx = toX(16325);
+    const lz = toZ(sconceZMm);
+    const sy = 1.61;
+    addBox(wallGroup, 0.075, 0.20, 0.085, lx, sy, lz, MAT.blackMetal);
     const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffe19c' });
-    addBox(wallGroup, 0.06, 0.025, 0.07, lx, 2.035, lz, bulbMat, false, false);
-    addBox(wallGroup, 0.06, 0.025, 0.07, lx, 1.805, lz, bulbMat, false, false);
+    addBox(wallGroup, 0.055, 0.022, 0.065, lx, sy + 0.105, lz, bulbMat, false, false);
+    addBox(wallGroup, 0.055, 0.022, 0.065, lx, sy - 0.105, lz, bulbMat, false, false);
 
-    // Vệt ánh sáng hắt lên & hắt xuống thực tế trên bề mặt gạch thẻ (như ảnh phối cảnh!)
     const washMat = new THREE.MeshBasicMaterial({
       map: sconceWashTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.78,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       clippingPlanes: [wallClipPlane],
     });
-    const washPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1.55), washMat);
+    const washPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 1.45), washMat);
     washPlane.rotation.y = Math.PI / 2;
-    washPlane.position.set(toX(16326), 1.92, lz);
+    washPlane.position.set(toX(16316), sy, lz);
     wallGroup.add(washPlane);
     lightWashMeshes.push(washMat);
 
-    const pLight = new THREE.PointLight('#ffb957', 0.85, 5.5, 2);
-    pLight.position.set(lx + 0.16, 1.92, lz);
+    const pLight = new THREE.PointLight('#ffb957', 0.85, 5.0, 2);
+    pLight.position.set(lx + 0.15, sy, lz);
     wallGroup.add(pLight);
     nightLights.push({ light: pLight, day: 0.45, sunset: 1.35, night: 2.4 });
   };
 
-  buildMainPillar(7210);
-  buildMainPillar(3800);
+  addBrickPillar(6970, 7685, 7325); // Trụ sảnh trái (715mm)
+  addBrickPillar(3620, 4030, 3675); // Trụ sảnh phải (410mm lộ gạch + 310mm khung trắng chồng phía phải)
 
-  // Trán sảnh đá Marble đen + Trần sảnh Hè + Đèn trần
-  addCadBox(wallGroup, 14540, 14780, 3850, 7150, 3.18, WALL_H, MAT.darkMarble);
-  addCadBox(wallGroup, 14750, 16150, 200, 10800, 3.44, 3.54, MAT.wallWhite);
+  // Mảng tường sảnh chính ốp đá Marble đen vân mây chữ Π bao trọn xung quanh vòm cửa chính (mmZ = 4030..6970, không hở mảng tường trắng!)
+  addWallWithOpenings('Z', 14540, 14765, 3980, 7020, 0, 2.95, [
+    { from: 4160, to: 6840, y0: 0.0, y1: 2.64 },
+  ], MAT.darkMarble);
+
+  // Trần hiên Hè + Đèn ốp trần tròn giữa sảnh + Ánh sáng hắt trần hiên 2 bên
+  addCadBox(wallGroup, 14750, 16150, 200, 10800, 2.88, 2.98, MAT.wallWhite);
 
   const porchLamp = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.20, 0.20, 0.05, 24),
+    new THREE.CylinderGeometry(0.18, 0.18, 0.04, 24),
     new THREE.MeshBasicMaterial({ color: '#ffebc2' })
   );
-  porchLamp.position.set(toX(15400), 3.42, 0);
+  porchLamp.position.set(toX(15400), 2.86, 0);
   wallGroup.add(porchLamp);
 
-  const porchLight = new THREE.PointLight('#ffd28a', 0.75, 7.5, 2);
-  porchLight.position.set(toX(15400), 3.2, 0);
-  wallGroup.add(porchLight);
-  nightLights.push({ light: porchLight, day: 0.4, sunset: 1.2, night: 2.5 });
+  for (const zSide of [-3.55, 0, 3.55]) {
+    const pL = new THREE.PointLight('#ffc978', zSide === 0 ? 0.75 : 0.95, 6.5, 2);
+    pL.position.set(toX(15250), 2.72, zSide);
+    wallGroup.add(pL);
+    nightLights.push({ light: pL, day: zSide === 0 ? 0.45 : 0.75, sunset: 1.3, night: 2.4 });
+  }
 }
 
 // Dựng rèm vải xếp ly lượn sóng mềm mại (Pleated Drapery Geometry)
@@ -1272,128 +1281,163 @@ function buildPleatedCurtain(x, zCenter, width, height, yBottom, mat) {
   wallGroup.add(m);
 }
 
+// Helper tạo khung vòm bo tròn 2 góc trên (dùng cho cả viền chỉ trắng & khung nhôm nâu cửa chính + 2 cửa sổ mặt tiền)
+function makeTopRoundedArchMesh(width, yBottom, yTop, radius, thickness, depth, mat) {
+  const hw = width / 2;
+  const r = Math.min(radius, hw - 0.05, yTop - yBottom - 0.05);
+  const s = new THREE.Shape();
+  s.moveTo(-hw, yBottom);
+  s.lineTo(-hw, yTop - r);
+  s.absarc(-hw + r, yTop - r, r, Math.PI, Math.PI / 2, true);
+  s.lineTo(hw - r, yTop);
+  s.absarc(hw - r, yTop - r, r, Math.PI / 2, 0, true);
+  s.lineTo(hw, yBottom);
+  s.closePath();
+
+  const p = thickness;
+  const ri = Math.max(0.02, r - p);
+  const h = new THREE.Path();
+  h.moveTo(-hw + p, yBottom);
+  h.lineTo(-hw + p, yTop - r);
+  h.absarc(-hw + r, yTop - r, ri, Math.PI, Math.PI / 2, true);
+  h.lineTo(hw - r, yTop - p);
+  h.absarc(hw - r, yTop - r, ri, Math.PI / 2, 0, true);
+  h.lineTo(hw - p, yBottom);
+  h.closePath();
+  s.holes.push(h);
+
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 40 });
+  geo.rotateY(Math.PI / 2);
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  if (mat && mat.clippingPlanes) registerWallStencil(m);
+  return m;
+}
+
 function buildAllDoorsAndWindows() {
-  // 1. Cửa chính 4 cánh nhôm kính khung đen + Vòm cong + Rèm xếp ly 2 lớp
+  // 1. Cửa chính 4 cánh khung nâu cà phê đậm + Viền vòm trắng nổi trên nền đá Marble đen (chuẩn tỷ lệ ảnh phối cảnh!)
   {
-    const xDoor = toX(14650);
-    const totalW = 2.80;
-    const doorLeafH = 2.42;
-    const archTopH = 3.20;
+    const xDoor = toX(14660);
+    const totalW = 2.68;      // mmZ = 4160..6840
+    const doorLeafH = 2.06;   // Thanh đố ngang tại Y = 2.06m
+    const archTopH = 2.62;    // Đỉnh khung cửa vòm tại Y = 2.62m
     const hw = totalW / 2;
-    const r = 0.42;
+    const r = 0.38;
 
-    const archShape = new THREE.Shape();
-    archShape.moveTo(-hw, doorLeafH);
-    archShape.lineTo(-hw, archTopH - r);
-    archShape.absarc(-hw + r, archTopH - r, r, Math.PI, Math.PI / 2, true);
-    archShape.lineTo(hw - r, archTopH);
-    archShape.absarc(hw - r, archTopH - r, r, Math.PI / 2, 0, true);
-    archShape.lineTo(hw, doorLeafH);
-    archShape.closePath();
+    // Viền vòm chỉ trắng bao ngoài khung cửa chính trên nền đá đen!
+    const whiteTrim = makeTopRoundedArchMesh(totalW + 0.15, 0, archTopH + 0.075, r + 0.075, 0.075, 0.14, MAT.portalWhite);
+    whiteTrim.position.set(xDoor + 0.01, 0, 0);
+    wallGroup.add(whiteTrim);
 
-    const glassHole = new THREE.Path();
-    const p = 0.07, ri = r - p;
-    glassHole.moveTo(-hw + p, doorLeafH + p);
-    glassHole.lineTo(-hw + p, archTopH - r);
-    glassHole.absarc(-hw + r, archTopH - r, ri, Math.PI, Math.PI / 2, true);
-    glassHole.lineTo(hw - r, archTopH - p);
-    glassHole.absarc(hw - r, archTopH - r, ri, Math.PI / 2, 0, true);
-    glassHole.lineTo(hw - p, doorLeafH + p);
-    glassHole.closePath();
-    archShape.holes.push(glassHole);
+    // Khung bao vòm nâu cà phê bên trong
+    const outerArch = makeTopRoundedArchMesh(totalW, 0, archTopH, r, 0.065, 0.10, MAT.aluFrame);
+    outerArch.position.set(xDoor - 0.02, 0, 0);
+    wallGroup.add(outerArch);
 
-    const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.09, bevelEnabled: false, curveSegments: 36 });
-    archGeo.rotateY(Math.PI / 2);
-    const archMesh = new THREE.Mesh(archGeo, MAT.aluFrame);
-    archMesh.position.set(xDoor - 0.045, 0, 0);
-    wallGroup.add(archMesh);
+    // Thanh ngang transom + Kính vòm + 3 đố dọc chia 4 ô thẳng hàng 4 cánh dưới
+    addBox(wallGroup, 0.09, 0.065, totalW - 0.04, xDoor + 0.02, doorLeafH, 0, MAT.aluFrame);
+    addBox(wallGroup, 0.02, archTopH - doorLeafH - 0.08, totalW - 0.14, xDoor + 0.02, (doorLeafH + archTopH) / 2, 0, MAT.glass, false);
+    addBox(wallGroup, 0.05, archTopH - doorLeafH - 0.06, 0.045, xDoor + 0.02, (doorLeafH + archTopH) / 2, -totalW * 0.25, MAT.aluFrame);
+    addBox(wallGroup, 0.05, archTopH - doorLeafH - 0.02, 0.045, xDoor + 0.02, (doorLeafH + archTopH) / 2, 0, MAT.aluFrame);
+    addBox(wallGroup, 0.05, archTopH - doorLeafH - 0.06, 0.045, xDoor + 0.02, (doorLeafH + archTopH) / 2, totalW * 0.25, MAT.aluFrame);
 
-    addBox(wallGroup, 0.02, 0.72, totalW - 0.14, xDoor, 2.80, 0, MAT.glass, false);
-    addBox(wallGroup, 0.05, 0.74, 0.05, xDoor, 2.81, -totalW * 0.25, MAT.aluFrame);
-    addBox(wallGroup, 0.05, 0.76, 0.05, xDoor, 2.82, 0, MAT.aluFrame);
-    addBox(wallGroup, 0.05, 0.74, 0.05, xDoor, 2.81, totalW * 0.25, MAT.aluFrame);
-
-    const leafW = totalW / 4;
+    const leafW = (totalW - 0.12) / 4;
     const makeGlassLeaf = (parent, zOffset) => {
       const g = new THREE.Group();
-      addBox(g, 0.06, doorLeafH, 0.06, 0, doorLeafH / 2, zOffset < 0 ? 0.03 : -0.03, MAT.aluFrame);
-      addBox(g, 0.06, doorLeafH, 0.06, 0, doorLeafH / 2, zOffset < 0 ? -leafW + 0.03 : leafW - 0.03, MAT.aluFrame);
-      addBox(g, 0.06, 0.07, leafW, 0, doorLeafH - 0.035, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.aluFrame);
-      addBox(g, 0.06, 0.12, leafW, 0, 0.06, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.aluFrame);
-      addBox(g, 0.024, doorLeafH - 0.16, leafW - 0.10, 0, doorLeafH / 2, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.glass, false);
+      addBox(g, 0.055, doorLeafH - 0.03, 0.05, 0, doorLeafH / 2, zOffset < 0 ? 0.025 : -0.025, MAT.aluFrame);
+      addBox(g, 0.055, doorLeafH - 0.03, 0.05, 0, doorLeafH / 2, zOffset < 0 ? -leafW + 0.025 : leafW - 0.025, MAT.aluFrame);
+      addBox(g, 0.055, 0.055, leafW, 0, doorLeafH - 0.04, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.aluFrame);
+      addBox(g, 0.055, 0.085, leafW, 0, 0.042, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.aluFrame);
+      addBox(g, 0.022, doorLeafH - 0.14, leafW - 0.08, 0, doorLeafH / 2, zOffset < 0 ? -leafW / 2 : leafW / 2, MAT.glass, false);
       parent.add(g);
     };
 
     const sideRight = new THREE.Group();
-    sideRight.position.set(xDoor, 0, -hw);
+    sideRight.position.set(xDoor + 0.02, 0, -leafW * 2);
     makeGlassLeaf(sideRight, 0.35);
     wallGroup.add(sideRight);
 
     const sideLeft = new THREE.Group();
-    sideLeft.position.set(xDoor, 0, hw);
+    sideLeft.position.set(xDoor + 0.02, 0, leafW * 2);
     makeGlassLeaf(sideLeft, -0.35);
     wallGroup.add(sideLeft);
 
     const pivRight = new THREE.Group();
-    pivRight.position.set(xDoor, 0, -leafW);
+    pivRight.position.set(xDoor + 0.02, 0, -leafW);
     makeGlassLeaf(pivRight, 0.35);
-    addBox(pivRight, 0.08, 0.58, 0.025, 0.04, 1.15, leafW - 0.09, MAT.steel);
+    addBox(pivRight, 0.07, 0.48, 0.022, 0.038, 1.05, leafW - 0.08, MAT.blackMetal);
     wallGroup.add(pivRight);
     doorPivots.push({ pivot: pivRight, openAngle: Math.PI * 0.46 });
 
     const pivLeft = new THREE.Group();
-    pivLeft.position.set(xDoor, 0, leafW);
+    pivLeft.position.set(xDoor + 0.02, 0, leafW);
     makeGlassLeaf(pivLeft, -0.35);
-    addBox(pivLeft, 0.08, 0.58, 0.025, 0.04, 1.15, -leafW + 0.09, MAT.steel);
+    addBox(pivLeft, 0.07, 0.48, 0.022, 0.038, 1.05, -leafW + 0.08, MAT.blackMetal);
     wallGroup.add(pivLeft);
     doorPivots.push({ pivot: pivLeft, openAngle: -Math.PI * 0.46 });
 
-    // Rèm vải xếp ly 2 lớp (Voan trắng + Linen kem ấm hai bên)
-    buildPleatedCurtain(xDoor - 0.16, -1.02, 0.68, 3.08, 0.02, MAT.sheerCurtain);
-    buildPleatedCurtain(xDoor - 0.16, 1.02, 0.68, 3.08, 0.02, MAT.sheerCurtain);
-    buildPleatedCurtain(xDoor - 0.21, -1.26, 0.34, 3.08, 0.02, MAT.linenCurtain);
-    buildPleatedCurtain(xDoor - 0.21, 1.26, 0.34, 3.08, 0.02, MAT.linenCurtain);
+    buildPleatedCurtain(xDoor - 0.16, -0.92, 0.72, 2.52, 0.02, MAT.sheerCurtain);
+    buildPleatedCurtain(xDoor - 0.16, 0.92, 0.72, 2.52, 0.02, MAT.sheerCurtain);
+    buildPleatedCurtain(xDoor - 0.21, -1.16, 0.32, 2.52, 0.02, MAT.linenCurtain);
+    buildPleatedCurtain(xDoor - 0.21, 1.16, 0.32, 2.52, 0.02, MAT.linenCurtain);
   }
 
-  // 2. Hai hệ cửa đi 2 cánh nhôm kính vòm mặt tiền (P.Ngủ 1 & Phòng Thờ mở ra hiên trước đúng bản vẽ CAD)
+  // 2. Hai hệ cửa 2 cánh VÒM CONG BO TRÒN 2 GÓC TRÊN + Viền chỉ trắng + Ánh vàng ấm nội thất (P.Ngủ 1 & Phòng Thờ khớp ảnh phối cảnh!)
   const buildArchedFrontWindow = (z0Mm, z1Mm) => {
-    const xW = toX(14650);
+    const xW = toX(14660);
     const cz = toZ((z0Mm + z1Mm) / 2);
-    const w = (z1Mm - z0Mm) / 1000;
-    const y0 = 0.0, yLeaf = 2.38, yTop = 2.95;
+    const w = (z1Mm - z0Mm) / 1000; // 1.61m
+    const yLeaf = 2.02, yTop = 2.50, r = 0.36;
 
-    addBox(wallGroup, 0.08, yTop - y0, 0.07, xW, (y0 + yTop) / 2, cz - w / 2 + 0.035, MAT.aluFrame);
-    addBox(wallGroup, 0.08, yTop - y0, 0.07, xW, (y0 + yTop) / 2, cz + w / 2 - 0.035, MAT.aluFrame);
-    addBox(wallGroup, 0.08, 0.07, w, xW, yLeaf, cz, MAT.aluFrame);
-    addBox(wallGroup, 0.08, 0.07, w, xW, yTop - 0.035, cz, MAT.aluFrame);
-    addBox(wallGroup, 0.024, yTop - yLeaf - 0.08, w - 0.12, xW, (yLeaf + yTop) / 2, cz, MAT.glass, false);
+    // Viền vòm chỉ trắng ôm quanh cửa trên bức tường lùi phía sau!
+    const wTrim = makeTopRoundedArchMesh(w + 0.13, 0, yTop + 0.065, r + 0.065, 0.065, 0.13, MAT.portalWhite);
+    wTrim.position.set(xW + 0.01, 0, cz);
+    wallGroup.add(wTrim);
+
+    // Khung bao vòm cong nâu cà phê
+    const archFrm = makeTopRoundedArchMesh(w, 0, yTop, r, 0.06, 0.09, MAT.aluFrame);
+    archFrm.position.set(xW - 0.01, 0, cz);
+    wallGroup.add(archFrm);
+
+    // Đố ngang transom ở Y = 2.02m + Kính vòm trên
+    addBox(wallGroup, 0.08, 0.06, w - 0.04, xW + 0.02, yLeaf, cz, MAT.aluFrame);
+    addBox(wallGroup, 0.022, yTop - yLeaf - 0.08, w - 0.14, xW + 0.02, (yLeaf + yTop) / 2, cz, MAT.glass, false);
 
     // 2 cánh mở ra hiên trước (+X)
-    const halfLeaf = (w - 0.14) / 2;
+    const halfLeaf = (w - 0.12) / 2;
     const pR = new THREE.Group();
-    pR.position.set(xW, 0, cz - w / 2 + 0.07);
-    addBox(pR, 0.055, yLeaf, 0.055, 0, yLeaf / 2, 0.028, MAT.aluFrame);
-    addBox(pR, 0.055, yLeaf, 0.055, 0, yLeaf / 2, halfLeaf - 0.028, MAT.aluFrame);
-    addBox(pR, 0.055, 0.08, halfLeaf, 0, 0.04, halfLeaf / 2, MAT.aluFrame);
-    addBox(pR, 0.055, 0.06, halfLeaf, 0, yLeaf - 0.03, halfLeaf / 2, MAT.aluFrame);
-    addBox(pR, 0.022, yLeaf - 0.14, halfLeaf - 0.08, 0, yLeaf / 2, halfLeaf / 2, MAT.glass, false);
+    pR.position.set(xW + 0.02, 0, cz - halfLeaf);
+    addBox(pR, 0.055, yLeaf - 0.02, 0.05, 0, yLeaf / 2, 0.025, MAT.aluFrame);
+    addBox(pR, 0.055, yLeaf - 0.02, 0.05, 0, yLeaf / 2, halfLeaf - 0.025, MAT.aluFrame);
+    addBox(pR, 0.055, 0.07, halfLeaf, 0, 0.035, halfLeaf / 2, MAT.aluFrame);
+    addBox(pR, 0.055, 0.055, halfLeaf, 0, yLeaf - 0.03, halfLeaf / 2, MAT.aluFrame);
+    addBox(pR, 0.022, yLeaf - 0.12, halfLeaf - 0.08, 0, yLeaf / 2, halfLeaf / 2, MAT.glass, false);
     wallGroup.add(pR);
     doorPivots.push({ pivot: pR, openAngle: Math.PI * 0.45 });
 
     const pL = new THREE.Group();
-    pL.position.set(xW, 0, cz + w / 2 - 0.07);
-    addBox(pL, 0.055, yLeaf, 0.055, 0, yLeaf / 2, -0.028, MAT.aluFrame);
-    addBox(pL, 0.055, yLeaf, 0.055, 0, yLeaf / 2, -halfLeaf + 0.028, MAT.aluFrame);
-    addBox(pL, 0.055, 0.08, halfLeaf, 0, 0.04, -halfLeaf / 2, MAT.aluFrame);
-    addBox(pL, 0.055, 0.06, halfLeaf, 0, yLeaf - 0.03, -halfLeaf / 2, MAT.aluFrame);
-    addBox(pL, 0.022, yLeaf - 0.14, halfLeaf - 0.08, 0, yLeaf / 2, -halfLeaf / 2, MAT.glass, false);
+    pL.position.set(xW + 0.02, 0, cz + halfLeaf);
+    addBox(pL, 0.055, yLeaf - 0.02, 0.05, 0, yLeaf / 2, -0.025, MAT.aluFrame);
+    addBox(pL, 0.055, yLeaf - 0.02, 0.05, 0, yLeaf / 2, -halfLeaf + 0.025, MAT.aluFrame);
+    addBox(pL, 0.055, 0.07, halfLeaf, 0, 0.035, -halfLeaf / 2, MAT.aluFrame);
+    addBox(pL, 0.055, 0.055, halfLeaf, 0, yLeaf - 0.03, -halfLeaf / 2, MAT.aluFrame);
+    addBox(pL, 0.022, yLeaf - 0.12, halfLeaf - 0.08, 0, yLeaf / 2, -halfLeaf / 2, MAT.glass, false);
     wallGroup.add(pL);
     doorPivots.push({ pivot: pL, openAngle: -Math.PI * 0.45 });
 
-    buildPleatedCurtain(xW - 0.15, cz, w - 0.16, yTop - 0.08, 0.03, MAT.sheerCurtain);
+    // Lớp rèm & ánh sáng vàng cam ấm áp bên trong phòng như ảnh phối cảnh!
+    const warmBackdropMat = new THREE.MeshStandardMaterial({
+      color: '#f7c98b',
+      emissive: '#f09c38',
+      emissiveIntensity: 0.72,
+      roughness: 0.82,
+      side: THREE.DoubleSide,
+      ...clipCfg,
+    });
+    buildPleatedCurtain(xW - 0.12, cz, w - 0.12, yTop - 0.06, 0.03, warmBackdropMat);
   };
-  buildArchedFrontWindow(980, 2580);
-  buildArchedFrontWindow(8420, 10020);
+  buildArchedFrontWindow(1035, 2645); // P.Ngủ 1 (tâm u = +3.66, đồng tâm 100% với Ô cửa tròn!)
+  buildArchedFrontWindow(8160, 9770); // Phòng Thờ (tâm u = -3.465, lùi bên trái chừa mảng tường xám phải như ảnh!)
 
   // 3. Hệ cửa đi 1 cánh (gỗ pano phòng ngủ & cửa nhôm kính Bếp -> Sân phơi, WC) chuẩn bản lề & chiều mở CAD!
   const addSingleDoor = (hingeXmm, hingeZmm, widthMm, axis, dirSign, openSign, isGlassDoor = false) => {
@@ -1505,38 +1549,66 @@ function buildAllDoorsAndWindows() {
   addSideWindow(60, 140, 9320, 9730, 1.35, WIN_TOP);
 }
 
-// ===================== 3. HỆ MÁI NHẬT NGÓI SÓNG TRÁNG MEN NỔI KHỐI =====================
+// ===================== 3. HỆ MÁI NHẬT NGÓI SÓNG TRÁNG MEN CHUẨN TỶ LỆ PHỐI CẢNH =====================
 function buildJapaneseHipRoof() {
-  addCadBox(roofGroup, 0, 16250, 0, 11000, WALL_H, 4.32, MAT.brownBrick);
-  addCadBox(roofGroup, 15800, 16470, 3150, 7850, WALL_H, 4.46, MAT.friezeGrey);
+  // Cổ mái gạch thẻ nâu cánh hai bên (Y = 3.32..3.63m) & khối gạch thẻ xám giữa thẳng mép 2 trụ (mmZ = 3310..7685, Y = 3.32..3.81m)!
+  addCadBox(roofGroup, 0, 16180, 120, 10880, WALL_H, 3.63, MAT.brownBrick);
+  addCadBox(roofGroup, 15750, 16350, 3310, 7685, WALL_H, 3.81, MAT.friezeGrey);
 
-  // Diềm sê-nô trắng nhiều cấp phào sắc nét
-  addCadBox(roofGroup, -680, 16930, -680, 11680, 4.32, 4.50, MAT.corniceWhite);
-  addCadBox(roofGroup, -735, 16985, -735, 11735, 4.46, 4.55, MAT.corniceWhite);
+  // Diềm sê-nô trắng mảnh thanh thoát 2 lớp phào (chính Y = 3.63..3.78m, sảnh giữa Y = 3.81..3.97m)
+  addCadBox(roofGroup, -580, 16830, -560, 11560, 3.63, 3.74, MAT.corniceWhite);
+  addCadBox(roofGroup, -630, 16880, -610, 11610, 3.72, 3.79, MAT.corniceWhite);
 
-  addCadBox(roofGroup, 15500, 17360, 2700, 8300, 4.46, 4.66, MAT.corniceWhite);
-  addCadBox(roofGroup, 15500, 17415, 2645, 8355, 4.61, 4.70, MAT.corniceWhite);
+  addCadBox(roofGroup, 15500, 17200, 2650, 8350, 3.81, 3.93, MAT.corniceWhite);
+  addCadBox(roofGroup, 15500, 17255, 2595, 8405, 3.90, 3.98, MAT.corniceWhite);
 
-  // 7 Đèn LED âm trần diềm mái + Quầng sáng ấm hắt lên cổ mái gạch thẻ
+  // 7 Đèn LED âm trần diềm mái + Quầng sáng vàng ấm chiếu từ trên sê-nô xuống gạch cổ mái (chuẩn ảnh phối cảnh!)
+  const downWashTex = (() => {
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    const g = cv.getContext('2d');
+    const grd = g.createRadialGradient(64, 6, 3, 64, 14, 108);
+    grd.addColorStop(0.0, 'rgba(255, 214, 130, 0.95)');
+    grd.addColorStop(0.38, 'rgba(255, 172, 78, 0.48)');
+    grd.addColorStop(1.0, 'rgba(255, 150, 50, 0.0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+
   const downlightPositions = [
-    [16620, 1100, 4.31], [16620, 2300, 4.31],
-    [17020, 3850, 4.45], [17020, 5500, 4.45], [17020, 7150, 4.45],
-    [16620, 8700, 4.31], [16620, 9900, 4.31],
+    [16520, 1150, 3.62, 16190], [16520, 2400, 3.62, 16190],
+    [16820, 3850, 3.80, 16360], [16820, 5500, 3.80, 16360], [16820, 7150, 3.80, 16360],
+    [16520, 8600, 3.62, 16190], [16520, 9850, 3.62, 16190],
   ];
-  const dlMat = new THREE.MeshBasicMaterial({ color: '#ffe6ad' });
-  for (const [mmX, mmZ, y] of downlightPositions) {
+  const dlMat = new THREE.MeshBasicMaterial({ color: '#ffeaad' });
+  for (const [mmX, mmZ, y, wallX] of downlightPositions) {
     const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 16), dlMat);
     dl.position.set(toX(mmX), y, toZ(mmZ));
     roofGroup.add(dl);
+
+    const glowMat = new THREE.MeshBasicMaterial({
+      map: downWashTex,
+      transparent: true,
+      opacity: 0.68,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.44), glowMat);
+    glow.rotation.y = Math.PI / 2;
+    glow.position.set(toX(wallX) + 0.014, y - 0.21, toZ(mmZ));
+    roofGroup.add(glow);
   }
 
   const tileMatMain = new THREE.MeshStandardMaterial({
     map: roofColorTex,
     bumpMap: roofBumpTex,
     bumpScale: 0.055,
-    roughness: 0.24,
-    metalness: 0.22,
-    envMapIntensity: 1.15,
+    roughness: 0.26,
+    metalness: 0.20,
+    envMapIntensity: 1.05,
     side: THREE.DoubleSide,
   });
 
@@ -1554,7 +1626,7 @@ function buildJapaneseHipRoof() {
     if (upSlope.y < 0) upSlope.negate();
 
     const pos = [], uvs = [];
-    const scaleU = 0.88, scaleV = 0.74;
+    const scaleU = 0.96, scaleV = 0.88;
     const pushVert = (arr) => {
       const v = new THREE.Vector3(...arr);
       pos.push(v.x, v.y, v.z);
@@ -1574,22 +1646,34 @@ function buildJapaneseHipRoof() {
     roofGroup.add(mesh);
   };
 
-  const addRidgeCap = (a, b, radius = 0.105) => {
+  const addRidgeCap = (a, b, radius = 0.095) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
     const dist = va.distanceTo(vb);
+    const dir = new THREE.Vector3().subVectors(vb, va).normalize();
     const mid = new THREE.Vector3().addVectors(va, vb).multiplyScalar(0.5);
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.08, dist + 0.06, 14), MAT.ridgeDark);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.06, dist + 0.04, 14), MAT.ridgeDark);
     cyl.position.copy(mid);
-    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(vb, va).normalize());
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     cyl.castShadow = true;
     roofGroup.add(cyl);
+
+    // Các đốt ngói bò úp nóc nổi khối cách đều mỗi 0.28m
+    const steps = Math.floor(dist / 0.28);
+    for (let i = 0; i <= steps; i++) {
+      const p = new THREE.Vector3().lerpVectors(va, vb, i / Math.max(1, steps));
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.18, radius * 1.18, 0.045, 12), MAT.ridgeDark);
+      ring.position.copy(p);
+      ring.quaternion.copy(cyl.quaternion);
+      roofGroup.add(ring);
+    }
   };
 
-  const xBack = toX(-620), xFront = toX(16870);
-  const zNorth = toZ(-620), zSouth = toZ(11620);
-  const yBase = 4.54, yPeak = 6.92;
-  const xRF = 4.45, xRB = -4.45;
-  const zRL = 2.15, zRR = -2.15;
+  // Mái Nhật chính: chân mái Y = 3.78m, đỉnh mái Y = 5.62m, đỉnh nóc ngang rộng chuẩn 2.24m (z = -1.12..+1.12)!
+  const xBack = toX(-580), xFront = toX(16830);
+  const zNorth = toZ(-560), zSouth = toZ(11560);
+  const yBase = 3.78, yPeak = 5.62;
+  const xRF = 3.65, xRB = -3.85;
+  const zRL = 1.12, zRR = -1.12;
 
   const FL = [xFront, yBase, zSouth];
   const FR = [xFront, yBase, zNorth];
@@ -1608,15 +1692,15 @@ function buildJapaneseHipRoof() {
 
   addRidgeCap(FL, P_FL);
   addRidgeCap(FR, P_FR);
-  addRidgeCap(P_FL, P_FR, 0.12);
-  addRidgeCap(P_FC, P_BC, 0.12);
+  addRidgeCap(P_FL, P_FR, 0.105);
+  addRidgeCap(P_FC, P_BC, 0.105);
   addRidgeCap(BL, P_BC);
   addRidgeCap(BR, P_BC);
 
-  // Mái sảnh phụ phía trước
-  const sxF = toX(17310), sxB = toX(14250);
-  const szL = toZ(8280), szR = toZ(2720);
-  const sy0 = 4.69, syPeak = 6.08, sxPeak = toX(15050);
+  // Mái sảnh phụ phía trước: chân mái Y = 3.97m, đỉnh tam giác Y = 5.06m chuẩn tỷ lệ ảnh phối cảnh!
+  const sxF = toX(17210), sxB = toX(14150);
+  const szL = toZ(8360), szR = toZ(2640);
+  const sy0 = 3.97, syPeak = 5.06, sxPeak = toX(15080);
 
   const S_FL = [sxF, sy0, szL], S_FR = [sxF, sy0, szR];
   const S_BL = [sxB, sy0, szL], S_BR = [sxB, sy0, szR];
@@ -1625,9 +1709,9 @@ function buildJapaneseHipRoof() {
   addRoofFace([S_FL, S_FR, S_PK]);
   addRoofFace([S_BL, S_FL, S_PK, S_BK]);
   addRoofFace([S_FR, S_BR, S_BK, S_PK]);
-  addRidgeCap(S_FL, S_PK, 0.095);
-  addRidgeCap(S_FR, S_PK, 0.095);
-  addRidgeCap(S_PK, S_BK, 0.10);
+  addRidgeCap(S_FL, S_PK, 0.088);
+  addRidgeCap(S_FR, S_PK, 0.088);
+  addRidgeCap(S_PK, S_BK, 0.092);
 }
 
 // ===================== 4. NỘI THẤT CHI TIẾT CHÂN THỰC (BO GÓC & VÂN GỖ THẬT) =====================
@@ -2023,7 +2107,7 @@ function buildLandscape() {
     }
     hedgeGeo.computeVertexNormals();
     const hedgeBase = new THREE.Mesh(hedgeGeo, greenCoreMat);
-    hedgeBase.position.set(toX(16560), 0.38, midZ);
+    hedgeBase.position.set(toX(16560), 0.13, midZ);
     hedgeBase.castShadow = true;
     hedgeBase.receiveShadow = true;
     envGroup.add(hedgeBase);
@@ -2033,8 +2117,8 @@ function buildLandscape() {
     for (let i = 0; i <= tufts; i++) {
       const tz = zStart + (i / tufts) * (zEnd - zStart);
       for (let k = 0; k < 2; k++) {
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.34), greenCardMat);
-        card.position.set(toX(16560) + (rnd() - 0.5) * 0.14, 0.48 + rnd() * 0.08, tz);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.28), greenCardMat);
+        card.position.set(toX(16560) + (rnd() - 0.5) * 0.14, 0.22 + rnd() * 0.06, tz);
         card.rotation.y = rnd() * Math.PI;
         card.rotation.x = (rnd() - 0.5) * 0.5;
         card.castShadow = true;
@@ -2042,49 +2126,43 @@ function buildLandscape() {
       }
     }
   };
-  fillNaturalHedge(0, 3560, 101);
-  fillNaturalHedge(7440, 11000, 202);
+  fillNaturalHedge(-40, 4030, 101);
+  fillNaturalHedge(6970, 11040, 202);
 
-  // 2. Cây Vạn Tuế / Cọ cảnh lá cong nhiều tầng ở bồn hoa trái (trước ô vòm Phòng Thờ)
+  // 2. Cây Vạn Tuế / Cọ cảnh lá xòe dày dặn ở bồn hoa trái (đặt đúng vị trí X_img=236 => mmZ=9430!)
   {
-    const px = toX(16570), pz = toZ(9350);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.42, 12), barkMat);
-    stem.position.set(px, 0.42, pz);
+    const px = toX(16580), pz = toZ(9430);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.34, 12), barkMat);
+    stem.position.set(px, 0.17, pz);
     stem.castShadow = true;
     envGroup.add(stem);
 
-    const frondMat = new THREE.MeshStandardMaterial({ color: '#457d34', roughness: 0.55, side: THREE.DoubleSide });
-    for (let layer = 0; layer < 2; layer++) {
-      const count = layer === 0 ? 13 : 9;
+    const frondMat = new THREE.MeshStandardMaterial({ color: '#488236', roughness: 0.52, side: THREE.DoubleSide });
+    for (let layer = 0; layer < 3; layer++) {
+      const count = 14 - layer * 2;
       for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + layer * 0.3;
-        const frondGroup = new THREE.Group();
-        frondGroup.position.set(px, 0.62 + layer * 0.11, pz);
-        frondGroup.rotation.y = -ang;
-
-        // Sống lá uốn cong rủ nhẹ ra ngoài
-        for (let seg = 0; seg < 5; seg++) {
-          const t = seg / 4;
-          const rDist = 0.10 + t * 0.56;
-          const yLift = Math.sin(t * Math.PI * 0.72) * (0.28 + layer * 0.12) - t * t * 0.10;
-          const wLeaf = (1 - Math.abs(t - 0.45)) * 0.18;
-          const leaflet = new THREE.Mesh(new THREE.PlaneGeometry(0.16, wLeaf), frondMat);
-          leaflet.position.set(rDist, yLift, 0);
-          leaflet.rotation.x = Math.PI * 0.42;
-          leaflet.rotation.z = -0.25 + t * 0.55;
-          leaflet.castShadow = true;
-          frondGroup.add(leaflet);
-        }
-        envGroup.add(frondGroup);
+        const ang = (i / count) * Math.PI * 2 + layer * 0.28;
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.62 - layer * 0.08, 5), frondMat);
+        blade.scale.set(0.32, 1, 1.1);
+        const tilt = 0.88 - layer * 0.24;
+        blade.position.set(
+          px + Math.cos(ang) * 0.26 * Math.sin(tilt),
+          0.36 + layer * 0.09 + 0.22 * Math.cos(tilt),
+          pz + Math.sin(ang) * 0.26 * Math.sin(tilt)
+        );
+        blade.rotation.y = -ang;
+        blade.rotation.z = -tilt;
+        blade.castShadow = true;
+        envGroup.add(blade);
       }
     }
   }
 
-  // 3. Cây tiểu cảnh thân mảnh phân cành tự nhiên trước Ô cửa tròn cánh phải
+  // 3. Cây tiểu cảnh thân mảnh lá nhỏ thanh thoát trước Ô cửa tròn cánh phải (đặt đúng X_img=780 => mmZ=1740!)
   {
-    const tx = toX(16570), tz = toZ(1520);
+    const tx = toX(16580), tz = toZ(1740);
     const g = new THREE.Group();
-    g.position.set(tx, 0.25, tz);
+    g.position.set(tx, 0.02, tz);
 
     const addBranch = (x0, y0, z0, x1, y1, z1, r0, r1) => {
       const va = new THREE.Vector3(x0, y0, z0), vb = new THREE.Vector3(x1, y1, z1);
@@ -2097,32 +2175,27 @@ function buildLandscape() {
       g.add(cyl);
     };
 
-    // Thân chính mảnh dẻ + 4 nhánh con phân tầng thanh thoát
-    addBranch(0, 0, 0, 0.04, 1.25, 0.03, 0.036, 0.024);
-    addBranch(0.04, 1.25, 0.03, -0.14, 2.25, 0.18, 0.023, 0.012);
-    addBranch(0.03, 0.95, 0.02, 0.16, 1.85, -0.24, 0.020, 0.010);
-    addBranch(0.01, 1.45, 0.08, -0.10, 2.55, -0.12, 0.016, 0.008);
-    addBranch(-0.05, 1.75, 0.12, 0.12, 2.40, 0.30, 0.014, 0.008);
+    // Cụm đa thân mảnh mai thanh nhã (không che lấp viền tròn như chùm tròn to!)
+    addBranch(0, 0, 0, 0.02, 1.15, 0.02, 0.024, 0.015);
+    addBranch(0.02, 1.15, 0.02, -0.08, 2.25, 0.12, 0.015, 0.007);
+    addBranch(0.01, 0.75, 0.01, 0.09, 1.95, -0.18, 0.015, 0.007);
+    addBranch(-0.01, 0.55, -0.02, -0.06, 1.65, 0.24, 0.013, 0.006);
+    addBranch(0.02, 1.45, 0.05, 0.06, 2.52, -0.06, 0.011, 0.005);
 
-    const foliageSpots = [
-      [-0.14, 2.25, 0.18, 0.42],
-      [0.16, 1.85, -0.24, 0.38],
-      [-0.10, 2.58, -0.12, 0.36],
-      [0.12, 2.40, 0.30, 0.35],
-      [0.05, 1.50, 0.22, 0.32],
+    const airySpots = [
+      [-0.08, 2.25, 0.12, 0.28],
+      [0.09, 1.95, -0.18, 0.26],
+      [-0.06, 1.62, 0.24, 0.25],
+      [0.06, 2.48, -0.06, 0.24],
+      [0.04, 1.32, -0.08, 0.24],
+      [-0.04, 1.02, 0.10, 0.22],
     ];
-    let sIdx = 1;
-    for (const [fx, fy, fz, rad] of foliageSpots) {
-      const tuftCore = new THREE.Mesh(makeOrganicFoliageGeometry(rad * 0.55, sIdx++), greenCoreMat);
-      tuftCore.position.set(fx, fy, fz);
-      tuftCore.castShadow = true;
-      g.add(tuftCore);
-
+    for (const [fx, fy, fz, rad] of airySpots) {
       for (let a = 0; a < 3; a++) {
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(rad * 1.65, rad * 1.35), greenCardMat);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(rad * 1.6, rad * 1.4), greenCardMat);
         card.position.set(fx, fy, fz);
-        card.rotation.y = (a / 3) * Math.PI;
-        card.rotation.x = (a - 1) * 0.32;
+        card.rotation.y = (a / 3) * Math.PI + fy;
+        card.rotation.x = (a - 1) * 0.28;
         card.castShadow = true;
         g.add(card);
       }
@@ -2361,25 +2434,25 @@ function flyTo(pos, tgt, dur = 0.95) {
 const CAM_PRESETS = {
   facade: {
     label: 'Chính diện Mặt tiền Mái Nhật',
-    pos: [27.2, 2.35, 0.0],
-    tgt: [3.5, 2.55, 0.0],
+    pos: [33.5, 1.38, 0.0],
+    tgt: [4.0, 2.02, 0.0],
     cut: 'full',
   },
   overview: {
     label: 'Phối cảnh Tổng thể',
-    pos: [24.8, 12.8, 17.2],
-    tgt: [0.6, 1.5, 0.0],
+    pos: [28.5, 13.5, 19.2],
+    tgt: [0.6, 1.4, 0.0],
     cut: 'full',
   },
   dollhouse: {
     label: 'Bóc mái Toàn cảnh Nội thất 3D',
-    pos: [14.5, 17.8, 13.8],
+    pos: [17.2, 20.5, 16.0],
     tgt: [-0.2, 0.5, 0.2],
     cut: 'interior',
   },
   top: {
     label: 'Mặt bằng Kiến trúc 2D',
-    pos: [0.0, 27.5, 0.02],
+    pos: [0.0, 33.5, 0.02],
     tgt: [0.0, 0.0, 0.0],
     cut: 'halfwall',
   },
